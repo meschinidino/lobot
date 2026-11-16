@@ -33,6 +33,7 @@ from model_lobotomy import app as engine
 from model_lobotomy import server_helpers as helpers
 from model_lobotomy.llama_backend import UnsupportedError
 from model_lobotomy.routers import (
+    bake as _r_bake,
     chat as _r_chat,
     create as _r_create,
     drafts_agent as _r_drafts,
@@ -131,7 +132,7 @@ api.add_middleware(SameOriginOnly)
 api.add_middleware(PublicDemoOnly)
 
 for _r in (_r_run, _r_create, _r_evidence, _r_drafts, _r_chat,
-           _r_install, _r_reader, _r_tune, _r_find):
+           _r_install, _r_reader, _r_tune, _r_find, _r_bake):
     api.include_router(_r.router)
 
 # Last, so /api/* routes win. web/ at the root keeps the page's relative

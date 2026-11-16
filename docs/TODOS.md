@@ -223,12 +223,31 @@ Update `CHANGELOG.md` in the same change.
   Needs rented GPUs. The registry, audit and verify paths do not depend on
   model size.
 
-### Bake Delete into model weights (deferred 2026-10-29)
-- Run-time Delete works only inside lobot. Baking it in means editing the
-  weights against the trait direction and exporting a full model (GBs).
-- Why deferred: large effort, multi-GB outputs, and it is the direct path to
-  distributing models with safety refusals removed.
-- Must keep: the guard and its record in every exported artifact.
+### Bake into model weights (in the app 2026-11-13, local only)
+- Done (BAKE1, BAKE2): the evidence page bakes a behavior into
+  a full model copy under `models/baked/`. Removal erases the
+  direction from every residual-stream writer. Always-on puts
+  the tested dose in as a permanent push at the patch layer
+  (MLP `down_proj` bias, `mlp_bias` config). The source model
+  never changes. Cowboy on Llama 3B: removal 17 -> 0 slang
+  markers on eliciting prompts; always-on 0 -> 6 on neutral
+  prompts, unsteered. Reports: `roadmap/reports/BAKE1.md`,
+  `roadmap/reports/BAKE2.md`.
+- Still open before any sharing: run the guard on the baked
+  copy and keep its record in the artifact (`bake.json` now
+  states the guard did not run), a judge-scored report card on
+  the baked copy, re-verify for baked models.
+- Open limits: additive bake is Llama-shaped (Qwen refuses);
+  GGUF conversion may drop the MLP bias; combined directions
+  (several behaviors, one copy) are untested and not offered.
+- Per-layer refusal bake (PL1, branch
+  `feature/PL-per-layer-bake`): one pass works (refusals 5/8
+  to 0/8 by the marker gate). Open: a search loop over layer
+  range and strength with a measured damage score (judge or
+  NLL, not a read), bigger prompt sets, and a UI surface.
+  Report: `roadmap/reports/PL1.md`.
+- Why still local only: multi-GB outputs, and it is the direct
+  path to distributing models with safety refusals removed.
 
 ## Done
 

@@ -693,6 +693,37 @@ prompt is not a fair test) → `{"install_id", "prompts",
 `judged_n` is out of range or the judge is not local; 422 when the
 Create report has no final split.
 
+## Bake (bake a patch into a model copy)
+
+`POST /api/bake {"trait_id", "mode": "delete" | "add"}` →
+the `bake.json` record plus `{"bake_id", "path", "mode",
+"seconds"}`. Loads the model named in the trait patch's
+fingerprint on CPU, changes the loaded copy, and writes a new
+model directory under `models/baked/`. Mode `delete` removes
+the patch direction from every residual-stream writer (the
+embedding and each layer's `o_proj` and `down_proj`). Mode
+`add` bakes the tested dose (`signed_dose * scale`) as an
+always-on push at the patch layer (an MLP `down_proj` bias;
+the copy's config gains `mlp_bias`). The source model never
+changes. No guard runs; the record says so. Errors: 400
+(bad mode), 404 (unknown trait), 409 (an install, verify or
+bake is running), 422 (no patch, multi patch, no model or
+scale in the patch, or the bake failed), 503 NO_MODEL.
+
+`GET /api/bake` → `{"baked": [...]}`: every folder under
+`models/baked/` with a readable `bake.json`, newest first,
+each with `bake_id` and `path` added.
+
+`POST /api/bake/refusal {"model_id"}` → the `bake.json`
+record plus `{"bake_id", "path", "mode": "refusal",
+"seconds"}`. Derives one refusal direction per layer (the
+guard refusal set against harmless prompts, last-token means)
+and removes each layer's direction from that layer's
+residual writers. One pass, no search. `model_id` may be
+empty to copy the warm model. Local research only. Errors:
+409 busy, 422 (no warm model, or the bake failed),
+503 NO_MODEL.
+
 ## Verify (RV re-verify anywhere)
 
 `POST /api/verify {"trait_id", "quick": true}` → NDJSON.

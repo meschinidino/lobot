@@ -15,9 +15,9 @@ class RoutersTest(unittest.TestCase):
         st.runner = old
 
     def test_all_areas_registered(self):
-        from model_lobotomy.routers import run, create, evidence, drafts_agent, chat, install_verify, reader_features
-        total = sum(len(m.router.routes) for m in (run, create, evidence, drafts_agent, chat, install_verify, reader_features))
-        self.assertEqual(total, 54)
+        from model_lobotomy.routers import run, create, evidence, drafts_agent, chat, install_verify, reader_features, bake
+        total = sum(len(m.router.routes) for m in (run, create, evidence, drafts_agent, chat, install_verify, reader_features, bake))
+        self.assertEqual(total, 57)
 
     def test_no_live_or_delegate_shim(self):
         import pathlib

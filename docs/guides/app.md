@@ -35,7 +35,10 @@ Warnings first:
 - **Models**: the active model and the others on disk.
 - **Behaviors**: the newest version of each behavior on this model, with
   one state key. Hover a key for its meaning. **Library** lists all of
-  them; **+ New** builds a new one.
+  them; **+ New** builds a new one. The **All / Knob / No knob** filter
+  narrows the list: Knob shows behaviors with a saved dose (verdict
+  knob or a learned pass); No knob shows the rest. The filter changes
+  the shelf only; the Library and evidence stay complete.
 
 | Key | Meaning |
 |---|---|
@@ -97,6 +100,14 @@ Open a behavior from the shelf or the Library. Top to bottom:
    - **Install** finds llama.cpp and Ollama, installs the patch as a
      control vector, gives a run line to copy, and checks the installed
      patch on 16 of its held-out prompts.
+   - **Bake into a model copy** writes a full new model under
+     `models/baked/` with the behavior changed in the weights.
+     "Bake removal" erases the behavior direction from the copy.
+     "Bake it always-on" puts the tested dose into the copy as a
+     permanent push. The original model does not change, and the
+     copy stays on this machine. "List baked copies" shows the
+     copies on disk; load one by hand with its folder as the
+     model path.
 10. **Second opinion: Muse Spark**: Muse Spark re-scores the base
     and steered replies of the turn-up pairs. The card sits next to
     the turn-up card. Press "Run second opinion (about 3 min, 600

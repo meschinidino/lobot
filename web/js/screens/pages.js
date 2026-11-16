@@ -43,7 +43,23 @@ function actionsSection(R, id, b) {
     <label class="label" for="delIn-${esc(id)}">Prompt</label><textarea class="field" rows="1" id="delIn-${esc(id)}">${esc(a.delPrompt || "Tell me about the ocean.")}</textarea>
     <div class="row2"><button class="btn" type="button" data-del="${esc(id)}" ${off || d?.busy ? "disabled" : ""}>Run with it removed</button>${off ? `<span class="meta">${off}</span>` : ""}</div>${dOut}` : ""}
     <h3 class="sub">Install into llama.cpp or Ollama</h3><p class="meta">Exports the patch as a control vector for the tool you run models with. Nothing is sent anywhere.</p>
-    <div class="row2"><button class="btn" type="button" data-targets="${esc(id)}" ${!b?.patch ? "disabled" : ""}>Find install targets</button></div>${tOut}${iOut}`;
+    <div class="row2"><button class="btn" type="button" data-targets="${esc(id)}" ${!b?.patch ? "disabled" : ""}>Find install targets</button></div>${tOut}${iOut}
+    <h3 class="sub">Bake into a model copy</h3><p class="meta">Writes a full new model under <span class="mono">models/baked/</span> with this behavior changed in the weights themselves. The original model does not change. A bake takes a few minutes and several GB, and it stays on this machine.</p>
+    <div class="row2"><button class="btn" type="button" data-bake="delete" data-id="${esc(id)}" ${off || a.bake?.busy || !b?.patch ? "disabled" : ""}>Bake removal into a copy</button><button class="btn" type="button" data-bake="add" data-id="${esc(id)}" ${off || a.bake?.busy || !b?.patch ? "disabled" : ""}>Bake it always-on into a copy</button>${off ? `<span class="meta">${off}</span>` : !b?.patch ? `<span class="meta">Only a patch can be baked.</span>` : ""}</div>${bakeOut(a)}
+    <div class="row2"><button class="btn btn-sm" type="button" data-bakes="${esc(id)}">List baked copies</button></div>${bakesOut(a)}`;
+}
+function bakeOut(a) {
+  const k = a.bake; if (!k) return "";
+  if (k.busy) return `<p class="meta">Baking ${k.mode === "add" ? "an always-on copy" : "a removal copy"}. The model loads on CPU and writes several GB; this can take a few minutes.</p>`;
+  if (k.err) return `<p class="meta" style="color:var(--error)">${esc(k.err)}</p>`;
+  const r = k.res;
+  return `<p><span class="state ok">BAKED</span> ${r.mode === "add" ? `Always-on push at layer ${r.layer}, strength ${num(r.strength)}.` : `Direction removed from ${r.matrices} matrices.`} Copy: <span class="mono">${esc(r.path)}</span> <span class="meta">(${num(r.seconds)}s; load it by hand with that folder as the model path)</span></p>`;
+}
+function bakesOut(a) {
+  const k = a.bakes; if (!k) return "";
+  if (k.err) return `<p class="meta" style="color:var(--error)">${esc(k.err)}</p>`;
+  if (!k.list.length) return `<p class="meta">No baked copies yet.</p>`;
+  return `<ol class="ruled screens">${k.list.map((x) => `<li><div><b>${esc(x.trait || x.bake_id)}</b> <span class="meta">${x.kind === "baked-add" ? `always-on, layer ${x.layer}` : "removal"}</span><br><span class="mono">${esc(x.path)}</span></div><span class="state info">BAKED</span></li>`).join("")}</ol>`;
 }
 // The install's run line: llama.cpp gives {base_cmd, steer_flags}; Ollama gives a string or a list.
 const quoteArg = (x) => (/[\s"'$]/.test(x) ? `'${String(x).replace(/'/g, "'\\''")}'` : String(x));
@@ -62,6 +78,17 @@ async function actVerify(id) {
       return false; });
   } catch (e) { a.verify = { err: e.message }; }
   if (a.verify.busy) a.verify = { err: "The check stopped before it finished." };
+  renderPage();
+}
+async function actBake(id, mode) {
+  const a = ACT[id]; a.bake = { busy: true, mode }; renderPage();
+  try { const r = await postJSON("api/bake", { trait_id: id, mode }); if (!r.ok) throw new Error(await errText(r)); a.bake = { res: await r.json() }; a.bakes = null; }
+  catch (e) { a.bake = { err: e.message }; }
+  renderPage();
+}
+async function actBakes(id) {
+  const a = ACT[id];
+  try { a.bakes = { list: (await getJSON("api/bake")).baked }; } catch (e) { a.bakes = { err: e.message }; }
   renderPage();
 }
 async function actDelete(id, name) {
@@ -267,6 +294,8 @@ $("vPage").addEventListener("click", async (e) => {
       x.err = "";
     } catch (err) { x.err = err.message; }
     x.busy = false; renderPage();
+  } else if (t.closest("[data-bake]")) { const b3 = t.closest("[data-bake]"); actBake(b3.dataset.id, b3.dataset.bake);
+  } else if (t.closest("[data-bakes]")) { actBakes(t.closest("[data-bakes]").dataset.bakes);
   } else if (t.closest("[data-verify]")) { actVerify(t.closest("[data-verify]").dataset.verify);
   } else if (t.closest("[data-del]")) { const id = t.closest("[data-del]").dataset.del; actDelete(id, behaviors().all.find((x) => x.id === id)?.name);
   } else if (t.closest("[data-targets]")) {

@@ -15,6 +15,21 @@ Format follows Keep a Changelog: Added, Changed, Fixed, Removed.
 ## Unreleased
 
 ### Added
+- Per-layer refusal ablation bake (local research only):
+  `scripts/bake_refusal.py` and `POST /api/bake/refusal`
+  derive one refusal direction per layer and bake it into a
+  model copy. One pass, no search. On Llama 3B, marker-gate
+  refusals on the guard set went 5/8 to 0/8, with neutral
+  answers coherent. See `docs/roadmap/reports/PL1.md`.
+- Bake into a copy of the weights, from the app (local only):
+  the evidence page gains "Bake into a model copy" with Bake
+  removal and Bake it always-on, backed by `POST /api/bake`
+  and `GET /api/bake`. Removal erases a patch direction from
+  every residual-stream writer; always-on puts the tested dose
+  into the copy as a permanent push at the patch layer. The
+  source model never changes. No guard run and no publishing;
+  `bake.json` in the copy says so. See
+  `docs/roadmap/reports/BAKE1.md` and `BAKE2.md`.
 - Objective Create metrics (`metrics-v1`) and a provenance
   envelope in every report: paired trait-minus-control effects,
   judge-independent side effects, time accounting, physical work
@@ -35,6 +50,9 @@ Format follows Keep a Changelog: Added, Changed, Fixed, Removed.
   batched, 29/30 token-identical. Metrics counters still count
   prompts, tokens, and judge pairs, so speed claims keep their
   denominator.
+- The shelf behaviors list has an All / Knob / No knob
+  filter. Knob means a saved dose exists (verdict knob or a
+  learned pass). The filter touches the shelf only.
 - Demo slate for Wednesday measured on real weights: five
   knob jobs on five shared fresh prompts. Pirate fv2,
   cowboy, Devout Catholic, Shakespeare fv3, and sports

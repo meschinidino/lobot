@@ -121,6 +121,15 @@ class InstallRequest(BaseModel):
     model_ref: str = ""
 
 
+class BakeRequest(BaseModel):
+    trait_id: str = ""
+    mode: str = "delete"
+
+
+class BakeRefusalRequest(BaseModel):
+    model_id: str = ""
+
+
 class CombineCheckRequest(BaseModel):
     patch_ids: list = []
     max_new_tokens: int = 24
