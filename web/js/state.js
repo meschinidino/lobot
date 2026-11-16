@@ -25,6 +25,7 @@ const S = {
   // Guard: on unless research mode (session only, confirmed in a dialog). guardSeen: last guard result per setup.
   guard: true, research: false, guardSeen: {}, checking: false, guardStep: null,
   jobs: [], traits: null, families: null, live: null, page: null, read: null,
+  behFilter: "all", // shelf filter: "all", "knob" or "noknob"
   drawN: null, // run whose curve draws in on the next layout
   blockMsg: null, // {key, text}: the guard's reason for the last blocked setup
   runErr: null, // {key, text}: why the last run of this setup failed

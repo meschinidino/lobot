@@ -39,6 +39,7 @@ function behaviors() {
   for (const b of out) if (!newest[b.name] || b.version > newest[b.name].version) newest[b.name] = b;
   for (const b of out) {
     b.newest = newest[b.name] === b;
+    b.hasKnob = !b.takenDown && (b.verdict === "knob" || !!b.learned);
     [b.kind, b.key, b.usable] = b.takenDown ? ["err", "TAKEN DOWN", false]
       : b.verdict === "blocked" || b.guard.blocked
       ? (S.research ? ["warn", "BLOCKED", true] : ["err", "GUARD", false])
@@ -53,12 +54,16 @@ function behaviors() {
 }
 function renderBehaviors() {
   const B = behaviors(), cur = S.page && S.page.id;
+  for (const btn of document.querySelectorAll("[data-beh-filter]"))
+    btn.setAttribute("aria-pressed", String(btn.dataset.behFilter === S.behFilter));
+  const shown = B.saved.filter((b) => S.behFilter === "all" || (S.behFilter === "knob") === b.hasKnob);
   const run = B.running.map((j) => { const i = STAGES.findIndex(([k]) => k === j.stage) + 1;
     return `<div class="beh"><button class="open" type="button" data-job="${esc(j.id)}" aria-current="${cur === j.id}"><b>${esc(j.trait)}</b><span class="state info">${j.status === "queued" ? "QUEUED" : `CREATING ${i}/${NST}`}</span></button><span></span></div>`; });
-  const saved = B.saved.map((b) => `<div class="beh${b.usable ? "" : " dim"}"><button class="open" type="button" data-beh="${esc(b.id)}" aria-current="${cur === b.id}" aria-label="Evidence for ${esc(b.name)} v${b.version}"><b>${esc(b.name)}</b><span class="meta">v${b.version}</span> <span class="state ${b.kind}" title="${esc(KEY_HELP[b.key] || "")}">${b.key}</span></button>
+  const saved = shown.map((b) => `<div class="beh${b.usable ? "" : " dim"}"><button class="open" type="button" data-beh="${esc(b.id)}" aria-current="${cur === b.id}" aria-label="Evidence for ${esc(b.name)} v${b.version}"><b>${esc(b.name)}</b><span class="meta">v${b.version}</span> <span class="state ${b.kind}" title="${esc(KEY_HELP[b.key] || "")}">${b.key}</span></button>
     <button class="btn btn-sm" type="button" data-use="${esc(b.id)}" ${!b.usable || S.running || S.rows.some((r) => r.trait === b.name) ? "disabled" : ""} aria-label="Use ${esc(b.name)} in the sentence">Use</button></div>`);
   const noCreate = S.state?.replay ? "Replay mode loads no weights, so Create is off." : S.state?.no_model ? "The server runs without weights, so Create is off." : "";
   $("behaviors").innerHTML = run.join("") + saved.join("") || (!S.api ? `<p class="empty">Behaviors load from the server.</p>`
+    : B.saved.length ? `<p class="empty">No ${S.behFilter === "knob" ? "knob" : "no-knob"} behaviors for this model. Show All to see the rest.</p>`
     : `<p class="empty">No validated behavior for this model yet. ${noCreate || `<button class="link" type="button" data-new>Create one from a family</button>.`}</p>`);
   $("newBeh").disabled = !S.api || !!S.state?.replay || !!S.state?.no_model;
 }
@@ -78,6 +83,8 @@ $("behaviors").addEventListener("click", (e) => {
   else if (t.closest("[data-new]")) openPage({ kind: "new" });
 });
 $("newBeh").addEventListener("click", () => openPage({ kind: "new" }));
+for (const btn of document.querySelectorAll("[data-beh-filter]"))
+  btn.addEventListener("click", () => { S.behFilter = btn.dataset.behFilter; update(); });
 $("libBtn").addEventListener("click", () => openPage({ kind: "library" }));
 $("chatBtn").addEventListener("click", () => openPage({ kind: "chat" }));
 $("vPage").addEventListener("keydown", (e) => { if (e.target.id === "chatIn" && e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); chatSend(); } });
