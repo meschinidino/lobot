@@ -7,6 +7,10 @@ change does, and check that it stays safe, all on your own computer.
 The demo replays recorded runs of Llama 3.2 3B. It needs no weights and no
 key, and its "Demo guide" panel shows what you can try.
 
+**Case study:** [when a better score meant worse text](https://dinomeschini.com/projects/lobot/)
+([español](https://dinomeschini.com/es/projects/lobot/)) walks through one
+recorded experiment, its control and its limits.
+
 ## What you can do
 
 1. **Read.** Click a word. See the neurons and features behind it, what they
